@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Staff extends Model
 {
@@ -13,33 +13,45 @@ class Staff extends Model
 
     protected $fillable = [
         'user_id',
-        'employee_id',
-        'department_id',
-        'designation_id',
-        'phone',
-        'address',
-        'date_of_joining',
+        'prefix',
+        'name',
+        'father_or_husband_name',
+        'gender',
+        'contact',
+        'email',
+        'qualification',
+        'specialization',
+        'photo',
+        'position_id',
         'salary',
         'status',
     ];
 
     protected $casts = [
-        'date_of_joining' => 'date',
         'salary' => 'decimal:2',
     ];
 
+    /**
+     * Get the user associated with the staff member.
+     */
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    public function department()
+    /**
+     * Get the position of the staff member.
+     */
+    public function position()
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Position::class);
     }
 
-    public function designation()
+    /**
+     * Get the documents for the staff member.
+     */
+    public function documents()
     {
-        return $this->belongsTo(Designation::class);
+        return $this->hasMany(StaffDocument::class);
     }
 }

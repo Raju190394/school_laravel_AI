@@ -12,4 +12,12 @@ class ClassModel extends Model
     protected $table = 'classes';
 
     protected $fillable = ['name', 'numeric_value'];
+
+    /**
+     * Get the sections for the class.
+     */
+    public function sections()
+    {
+        return $this->hasMany(Section::class, 'class_id');
+    }
 }

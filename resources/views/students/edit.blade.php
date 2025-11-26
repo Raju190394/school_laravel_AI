@@ -22,7 +22,7 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('students.update', $student) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                    <form action="{{ route('students.update', $student) }}" method="POST" enctype="multipart/form-data" class="space-y-6" autocomplete="off">
                         @csrf
                         @method('PUT')
                         

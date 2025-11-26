@@ -10,4 +10,12 @@ class Section extends Model
     use HasFactory;
 
     protected $fillable = ['name', 'class_id'];
+
+    /**
+     * Get the class that owns the section.
+     */
+    public function class()
+    {
+        return $this->belongsTo(ClassModel::class, 'class_id');
+    }
 }

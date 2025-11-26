@@ -28,7 +28,7 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('profile.update') }}" method="POST" class="space-y-6">
+                    <form action="{{ route('profile.update') }}" method="POST" class="space-y-6" autocomplete="off">
                         @csrf
                         @method('PUT')
                         

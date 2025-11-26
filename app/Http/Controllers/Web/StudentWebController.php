@@ -96,22 +96,28 @@ class StudentWebController extends Controller
 
     public function store(StoreStudentRequest $request)
     {
+        \Illuminate\Support\Facades\Log::info('Student Store Initiated', $request->all());
         DB::beginTransaction();
         try {
             // Auto-generate password: Abc@YYYY (birth year)
             $birthYear = date('Y', strtotime($request->date_of_birth));
             $password = 'Abc@' . $birthYear;
 
+            \Illuminate\Support\Facades\Log::info('Creating User');
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
                 'password' => Hash::make($password),
             ]);
+            \Illuminate\Support\Facades\Log::info('User Created', ['id' => $user->id]);
 
-            $roleModel = \Spatie\Permission\Models\Role::where('name', 'student')
-                ->where('guard_name', 'api')->first();
+            // Assign student role
+            $roleModel = \Spatie\Permission\Models\Role::where('name', 'student')->first();
             if ($roleModel) {
                 $user->assignRole($roleModel);
+                \Illuminate\Support\Facades\Log::info('Role Assigned');
+            } else {
+                \Illuminate\Support\Facades\Log::warning('Student Role Not Found');
             }
 
             // Handle photo upload
@@ -128,6 +134,7 @@ class StudentWebController extends Controller
                 throw new \Exception('Invalid class or section selected.');
             }
 
+            \Illuminate\Support\Facades\Log::info('Creating Student Record');
             // Create student to get ID for enrollment number
             $student = Student::create([
                 'user_id' => $user->id,
@@ -145,6 +152,7 @@ class StudentWebController extends Controller
                 'roll_no' => null, // Will set after
                 'enrollment_no' => null, // Will set after
             ]);
+            \Illuminate\Support\Facades\Log::info('Student Record Created', ['id' => $student->id]);
 
             // Auto-generate roll_no: YYYYClassID (e.g., 2025101)
             $currentYear = date('Y');
@@ -161,9 +169,11 @@ class StudentWebController extends Controller
             ]);
 
             DB::commit();
+            \Illuminate\Support\Facades\Log::info('Transaction Committed');
             return redirect()->route('students.index')->with('success', 'Student created successfully! Password: ' . $password);
         } catch (\Exception $e) {
             DB::rollBack();
+            \Illuminate\Support\Facades\Log::error('Student Store Failed: ' . $e->getMessage());
             return back()->withErrors(['error' => 'Failed to create student: ' . $e->getMessage()])->withInput();
         }
     }
@@ -221,7 +231,7 @@ class StudentWebController extends Controller
 
     public function destroy(Student $student)
     {
-        $student->user->delete(); // Cascade will delete student
-        return redirect()->route('students.index')->with('success', 'Student deleted successfully');
+        $student->update(['status' => 'inactive']);
+        return redirect()->route('students.index')->with('success', 'Student deactivated successfully');
     }
 }
